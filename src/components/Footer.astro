@@ -1,0 +1,49 @@
+---
+import { centralOffice, cityName, nav, projects, socials, type CityId } from "../data/projects";
+import FutureLink from "./FutureLink.astro";
+import PhoneIcon from "./PhoneIcon.astro";
+const phone = centralOffice.phones[0];
+const cities = Object.keys(cityName) as CityId[];
+const byName = (c: CityId) => projects.filter((p) => p.city === c).sort((a, b) => a.name.localeCompare(b.name, "uk"));
+---
+<footer class="footer on-dark" data-footer data-rec="U-R011,S-SEO-R06">
+  <div class="container">
+    {cities.map((c) => (
+      <div class="footer__city">
+        <p class="footer__title" id={`footer-${c}`}>{cityName[c]}</p>
+        <ul aria-labelledby={`footer-${c}`}>{byName(c).map((p) => <li><a href={`#zhk-${p.id}`} data-open={p.id}>{p.name}</a></li>)}</ul>
+      </div>
+    ))}
+    <div class="footer__base">
+      <div>
+        <a class="tel" href={`tel:${phone.tel}`}><PhoneIcon />{phone.display}</a>
+        <p>Центральний офіс: {centralOffice.office}, <span class="nowrap">{centralOffice.hours?.join(", ")}</span></p>
+      </div>
+      <ul>
+        {[...nav, { href: "#land", label: "Ділянки" }].map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+      <ul>
+        {socials.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}<span class="visually-hidden"> (нова вкладка)</span></a></li>)}
+      </ul>
+      <ul>
+        {["Новини та акції", "Умови купівлі", "Політика конфіденційності"].map((t) => <li><FutureLink>{t}</FutureLink></li>)}
+      </ul>
+    </div>
+    <p class="footer__copy">© {new Date().getFullYear()} «Ярковиця»</p>
+  </div>
+</footer>
+
+<style>
+  .footer { padding-block: var(--space-7) var(--space-6); background: var(--color-ink); color: var(--color-bg); }
+  .footer__city + .footer__city { margin-top: var(--space-5); }
+  .footer__title { color: var(--color-on-ink-muted); font-family: var(--font-body); font-size: var(--text-body); font-weight: 500; line-height: 1.4; }
+  .footer__city ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin-top: var(--space-2); }
+  .footer__city a { display: inline-flex; align-items: center; min-height: var(--touch); font-family: var(--font-display); font-size: clamp(24px, 2.8vw, 38px); font-weight: 700; line-height: 1.1; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .footer__base { display: grid; gap: var(--space-4); margin-top: var(--space-7); }
+  .footer__base > div { max-width: 56ch; }
+  .footer__base p, .footer__copy { color: var(--color-on-ink-muted); font-size: var(--text-label); }
+  .footer__base ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  .footer__base li a { display: inline-flex; align-items: center; min-height: var(--touch); text-decoration: none; }
+  .footer__copy { margin-top: var(--space-5); }
+</style>

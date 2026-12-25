@@ -1,0 +1,97 @@
+---
+import { Picture } from "astro:assets";
+import { SCALE_MONTHS, street } from "../data/projects";
+import { crop } from "../data/images";
+---
+<section id="hero" class="hero" data-rec="U-R001,U-R005,S-MR006" aria-labelledby="hero-title">
+  <div class="container hero__stage">
+    <div class="hero__text">
+      <h1 id="hero-title" data-rec="S-SEO-R01"><span class="line">Квартири від забудовника «Ярковиця»</span> <span class="line"><span class="nowrap">в Івано-Франківську</span> та Чернівцях</span></h1>
+      <p class="hero__lead">Порівняйте перший внесок і строк розтермінування, а тоді зателефонуйте у відділ продажу свого ЖК</p>
+      <div class="hero__actions">
+        <a class="btn" href="#projects" data-pick="all">Підібрати ЖК</a>
+        <a class="text-btn" href="#projects" data-pick="if">Івано-Франківськ</a>
+        <a class="text-btn" href="#projects" data-pick="cv">Чернівці</a>
+      </div>
+    </div>
+
+    <figure class="street" data-street>
+      <ul class="street__line">
+        {street.map((p, i) => {
+          const photo = crop(p.image, "facade");
+          return (
+            <li class:list={["facade", { "facade--wide-only": !p.street?.mobile }]} data-city={p.city} style={`--m:${p.months};--i:${i}`}>
+              <a href={`#zhk-${p.id}`} data-open={p.id}>
+                <span class="facade__wall">
+                  {photo && <Picture src={photo} formats={["avif", "webp"]} widths={[120, 180, 240]} sizes="(min-width: 1360px) 118px, (min-width: 768px) 9vw, 20vw" quality={58} alt={`ЖК ${p.name}, візуалізація фасаду`} loading={p.street?.mobile ? "eager" : "lazy"} />}
+                </span>
+                <span class="facade__term"><span class="facade__upto">до </span>{p.months} міс</span>
+                <span class="facade__name">{p.street?.label}{p.street?.note && <>, <span class="facade__note">{p.street.note}</span></>}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <figcaption>Висота фасаду — найдовший строк розтермінування</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style define:vars={{ scale: SCALE_MONTHS }}>
+  .hero { --street-h: min(27svh, 320px); background: var(--color-sky); }
+  .hero__stage { display: flex; flex-direction: column; min-height: calc(100svh - var(--header-h)); padding-block: var(--space-4) var(--space-4); }
+  .hero__text { position: relative; }
+  .hero__lead { max-width: 52ch; margin-top: var(--space-3); line-height: 1.4; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); margin-top: var(--space-4); }
+  .hero__actions .btn { flex: 1 0 100%; }
+
+  .street { margin-top: auto; padding-top: var(--space-5); }
+  .street__line { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .facade { min-width: 0; }
+  .facade a { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--street-h) auto 1fr; height: 100%; text-decoration: none; }
+  .facade--wide-only { display: none; }
+  .facade__wall { align-self: end; display: block; height: calc(var(--m) / var(--scale) * var(--street-h)); overflow: hidden; border-radius: 0 var(--radius-facade) 0 0; background: var(--color-ink); transition: opacity var(--dur-tone) var(--ease-out); }
+  .facade__wall :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .facade__wall :global(picture) { height: 100%; }
+  .facade__term { margin-top: var(--space-2); font-family: var(--font-display); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .facade__name { font-size: var(--text-small); font-weight: 500; line-height: 1.3; overflow-wrap: break-word; }
+  .facade__upto { display: none; }
+  .facade a:hover .facade__name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  figcaption { margin-top: var(--space-2); color: var(--color-muted); font-size: var(--text-small); line-height: 1.3; }
+
+  /* Вибір міста: фасади іншого міста відступають, підписи лишаються читабельними */
+  .street:global([data-city="cv"]) .facade:not([data-city="cv"]) .facade__wall,
+  .street:global([data-city="if"]) .facade:not([data-city="if"]) .facade__wall { opacity: .3; }
+
+  @media (max-width: 374px) { .facade__name { font-family: var(--font-display); font-size: var(--text-label); font-weight: 600; line-height: 1.2; } }
+  @media (min-width: 768px) {
+    .hero { --street-h: min(54svh, 520px); }
+    .hero__stage { padding-top: var(--space-5); }
+    .line { display: block; }
+    .hero__lead { font-size: var(--text-lead); }
+    .hero__actions .btn { flex: none; }
+    .street__line { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+    .facade--wide-only { display: block; }
+    .facade__wall { transition-duration: var(--dur-dim); }
+    .facade__name { font-family: var(--font-display); font-size: var(--text-small); font-weight: 600; line-height: 1.3; }
+  }
+  @media (min-width: 1024px) {
+    .hero__stage { display: grid; min-height: max(calc(100svh - var(--header-h)), 600px); }
+    .hero__text, .street { grid-area: 1 / 1; }
+    .hero__text { z-index: 1; align-self: start; justify-self: start; }
+    .hero__lead { max-width: 46ch; margin-top: var(--space-4); }
+    .hero__actions { margin-top: var(--space-5); }
+    .street { align-self: end; margin: 0; padding: 0; }
+    .facade__name { font-size: var(--text-body); }
+    .facade__term { font-size: 22px; }
+    .facade__upto { display: inline; }
+  }
+  /* Нижчий крок шкали: кнопки міст не торкаються фасадів */
+  @media (min-width: 1024px) and (max-width: 1279px) { .hero { --street-h: min(48svh, 520px); } }
+  @media (min-width: 1360px) { .facade__name { font-family: var(--font-body); font-size: var(--text-label); font-weight: 500; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .street:not(.is-grown) .facade__wall { animation: grow var(--dur-grow) var(--ease-out) calc(var(--i) * 40ms) backwards; }
+    @keyframes grow { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  }
+</style>

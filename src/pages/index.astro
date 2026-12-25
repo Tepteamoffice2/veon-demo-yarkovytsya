@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects.astro";
+import PropertyTypes from "../components/PropertyTypes.astro";
+import Delivered from "../components/Delivered.astro";
+import Developer from "../components/Developer.astro";
+import Contacts from "../components/Contacts.astro";
+import Land from "../components/Land.astro";
+import Footer from "../components/Footer.astro";
+import CallBar from "../components/CallBar.astro";
+import { centralOffice, socials } from "../data/projects";
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Ярковиця",
+  telephone: centralOffice.phones[0].tel,
+  address: { "@type": "PostalAddress", streetAddress: "вул. Хотинська, 47", addressLocality: "Івано-Франківськ", addressCountry: "UA" },
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    telephone: centralOffice.phones[0].tel,
+    hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "17:30" },
+  },
+  sameAs: socials.map((s) => s.url),
+};
+---
+<Base lang="uk" title="Квартири в Івано-Франківську та Чернівцях — «Ярковиця»" description="Квартири, комерція та паркінги від забудовника «Ярковиця» в Івано-Франківську й Чернівцях. Порівняйте перший внесок і строк розтермінування.">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(organization)} />
+  <Header slot="header" />
+  <Hero />
+  <Projects />
+  <PropertyTypes />
+  <Delivered />
+  <Developer />
+  <Contacts />
+  <Land />
+  <Footer slot="footer" />
+  <CallBar slot="footer" />
+  <script>import "../scripts/home.ts";</script>
+</Base>

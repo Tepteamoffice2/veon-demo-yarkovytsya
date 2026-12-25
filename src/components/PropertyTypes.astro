@@ -1,0 +1,51 @@
+---
+import { centralOffice, propertyTypes } from "../data/projects";
+import FutureLink from "./FutureLink.astro";
+import PhoneIcon from "./PhoneIcon.astro";
+import Section from "./Section.astro";
+const phone = centralOffice.phones[0];
+const sides = propertyTypes.map((t) => Math.sqrt(t.area));
+const total = sides.reduce((a, b) => a + b, 0);
+---
+<Section id="property-types" rec="U-R002" class="types">
+  <div class="container">
+    <h2 id="property-types-title">Від паркомісця до трикімнатної: мінімальні площі в одному масштабі</h2>
+    <div class="types__fit">
+      <ul class="types__row" style={`--total:${total.toFixed(3)}`}>
+        {propertyTypes.map((t, i) => (
+          <li style={`--side:${sides[i].toFixed(3)}`}>
+            <span class:list={["figure", { "figure--home": t.home }]} aria-hidden="true"></span>
+            <p class:list={["types__label", { "types__label--home": t.home }]}><span>{t.name}</span> <b>від {t.area} м²</b></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="types__foot">
+      <p>Це схема площі, а не планування. У якому ЖК є потрібний метраж, підкаже центральний офіс.</p>
+      <a class="btn btn--call" href={`tel:${phone.tel}`}><PhoneIcon />Запитати: {phone.display}</a>
+      <FutureLink>Усі планування</FutureLink>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .types { background: var(--color-sky); }
+  h2 { max-width: 28ch; }
+  .types__row { --k: 16px; display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+  li { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: end; gap: var(--space-4); }
+  .figure { display: block; width: calc(var(--side) * var(--k)); aspect-ratio: 1; border-radius: 0 var(--radius) 0 0; background: var(--color-bg); }
+  .figure--home { background: var(--color-ink); }
+  .types__label { display: grid; line-height: 1.25; }
+  .types__label b { font-family: var(--font-display); font-size: var(--text-h3); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .types__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); margin-top: var(--space-6); }
+  .types__foot p { flex: 1 1 20rem; max-width: 52ch; }
+  @media (min-width: 1024px) {
+    .types__fit { container-type: inline-size; margin-top: var(--space-7); }
+    .types__row { --k: min(34px, calc((100cqw - 100px) / var(--total))); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin: 0; }
+    li { position: relative; display: block; }
+    .types__label { position: absolute; inset: auto 0 0 0; padding: var(--space-2); font-size: var(--text-label); }
+    .types__label b { font-size: 20px; white-space: nowrap; }
+    .types__label--home { color: var(--color-bg); }
+  }
+  @media (min-width: 1280px) { .types__label { padding: var(--space-3); font-size: var(--text-body); } .types__label b { font-size: 28px; } }
+</style>

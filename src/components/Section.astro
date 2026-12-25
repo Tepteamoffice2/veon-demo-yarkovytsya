@@ -1,0 +1,8 @@
+---
+// Оболонка секції.
+interface Props { id: string; rec?: string; class?: string; [attr: string]: unknown }
+const { id, rec, class: cls, ...scope } = Astro.props;
+---
+<section id={id} data-rec={rec} class:list={["section", cls]} aria-labelledby={`${id}-title`} {...scope}>
+  <slot />
+</section>

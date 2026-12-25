@@ -1,0 +1,138 @@
+---
+import { className, departmentOf, projects, SCALE_MONTHS, SCALE_TICKS, withTerm, withoutTerm } from "../data/projects";
+import PhoneIcon from "./PhoneIcon.astro";
+import ProjectRow from "./ProjectRow.astro";
+import FutureLink from "./FutureLink.astro";
+import Section from "./Section.astro";
+
+const filters = [
+  { name: "city", legend: "Місто", options: [["all", "Усі"], ["if", "Івано-Франківськ і передмістя"], ["cv", "Чернівці"]] },
+  { name: "class", legend: "Клас", options: [["all", "Усі"], ["comfort", className.comfort], ["premium", className.premium]] },
+  { name: "term", legend: "Розтермінування", options: [["all", "Будь-яке"], ["0-18", "до 18 міс"], ["19-23", "19–23 міс"], ["24-999", "24 міс і довше"]] },
+];
+const available = projects.filter((p) => !p.sold).length;
+---
+<Section id="projects" rec="U-R002,U-R003">
+  <div class="container">
+    <h2 id="projects-title">Підберіть ЖК за містом, класом і строком</h2>
+
+    <form class="filters" data-filters>
+      {filters.map((f) => (
+        <fieldset>
+          <legend>{f.legend}</legend>
+          <div class="chips">
+            {f.options.map(([value, label], i) => (
+              <label class="chip"><input type="radio" name={f.name} value={value} checked={i === 0} /><span>{label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div class="filters__foot">
+        <div class="filters__status" role="status" aria-live="polite">
+          <p class="filters__count" data-count>Знайдено {available} ЖК</p>
+          <p data-no-term hidden></p>
+        </div>
+        <button type="reset" class="text-btn" data-reset hidden>Скинути</button>
+        <label class="check"><input type="checkbox" name="sold" /><span>Показати продані</span></label>
+      </div>
+    </form>
+
+    <div class="empty" data-empty hidden>
+      <p>У Чернівцях зараз один проєкт — UPTOWN, преміум, розтермінування до 25 міс</p>
+      <div class="empty__actions">
+        <button type="button" class="btn" data-show-uptown>Показати UPTOWN</button>
+        <button type="button" class="text-btn" data-reset-all>Скинути</button>
+      </div>
+    </div>
+
+    <div class="list" data-group>
+      <div class="axis" aria-hidden="true">
+        <span>Житловий комплекс</span>
+        <div class="axis__scale">
+          {SCALE_TICKS.map((t) => <span style={`left:${(t / SCALE_MONTHS) * 100}%`}>{t}{t === SCALE_MONTHS && " міс"}</span>)}
+        </div>
+        <span>Внесок</span><span>Клас</span><span class="axis__tel">Відділ продажу</span>
+      </div>
+      <p class="axis-note">Довжина смуги — найдовший строк розтермінування. Ціну й наявність підкаже відділ продажу.</p>
+      <ul class="rows">{withTerm.map((p) => <ProjectRow project={p} />)}</ul>
+    </div>
+
+    <div class="ask" data-group>
+      <p class="ask__title" id="ask-title">Умови підкаже відділ продажу</p>
+      <ul class="ask__list" aria-labelledby="ask-title">
+        {withoutTerm.map((p) => {
+          const phone = departmentOf(p).phones[0];
+          return (
+            <li class="ask__item" id={`zhk-${p.id}`} data-row data-city={p.city} data-class={p.classId} data-sold={p.sold ? "" : undefined}>
+              <h3 tabindex="-1">{p.name}</h3>
+              <p>{[p.classId && className[p.classId], p.status].filter(Boolean).join(", ")}</p>
+              <p class="ask__address">{p.address}</p>
+              {!p.sold && (
+                <div class="ask__actions">
+                  <a class="tel" href={`tel:${phone.tel}`}><PhoneIcon class="icon--call" /><span><span class="visually-hidden">Відділ продажу {p.name}: </span>{phone.display}</span></a>
+                  <FutureLink>Сторінка ЖК</FutureLink>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <button type="button" class="more" data-more hidden>Показати ще</button>
+  </div>
+</Section>
+
+<style>
+  .filters { display: none; }
+  :global(.js) .filters { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+  legend { padding: 0; margin-bottom: var(--space-2); color: var(--color-muted); font-size: var(--text-label); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chip span { display: flex; align-items: center; min-height: var(--touch); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: 0 var(--radius-field) 0 0; font-size: 15px; line-height: 1.2; transition: background-color var(--dur-tone) var(--ease-out), color var(--dur-tone) var(--ease-out); }
+  .chip:hover span { background: var(--color-sky); }
+  .chip input:checked + span { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-bg); }
+  .chip input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .filters__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); }
+  .filters__count { scroll-margin-top: 72px; font-family: var(--font-display); font-size: var(--text-term); font-weight: 700; line-height: 1.2; }
+  .check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); }
+  .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-ink); }
+
+  .empty { margin-top: var(--space-6); }
+  .empty p { max-width: 28ch; font-family: var(--font-display); font-size: var(--text-h2); font-weight: 700; line-height: 1.1; }
+  .empty__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-5); }
+
+  .list { margin-top: var(--space-6); }
+  .axis { display: none; }
+  .axis-note { margin-bottom: var(--space-4); color: var(--color-muted); font-size: var(--text-small); }
+  .rows { display: grid; gap: var(--space-6); }
+  .ask { margin-top: var(--space-7); }
+  .ask__title { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .ask__list { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
+  .ask__item h3 { margin-bottom: var(--space-2); font-size: clamp(28px, 2.8vw, 40px); font-weight: 800; line-height: 1; }
+  .ask__address { color: var(--color-muted); font-size: var(--text-label); }
+  .ask__actions { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin-top: var(--space-2); }
+  .more { width: 100%; min-height: var(--control-h); margin-top: var(--space-6); padding: var(--space-3); border: 2px solid var(--color-ink); border-radius: 0 var(--radius) 0 0; background: none; font-weight: 600; }
+  .more:hover { background: var(--color-sky); }
+
+  /* Продані ЖК сховані до ввімкнення перемикача; без JavaScript видно все */
+  :global(.js) [data-sold]:not(.is-shown) { display: none; }
+
+  @media (min-width: 768px) {
+    .rows { gap: var(--space-5); }
+    .ask__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
+  }
+  @media (min-width: 1024px) {
+    .list { --scale-label: 96px; --row-cols: minmax(230px, 27fr) minmax(0, 58fr) 56px 80px 150px; margin-top: var(--space-5); }
+    :global(.js) .filters { grid-template-columns: auto auto auto; justify-content: start; gap: var(--space-4) var(--space-6); }
+    .filters__foot { grid-column: 1 / -1; }
+    .axis { display: grid; grid-template-columns: var(--row-cols); gap: var(--space-5); align-items: end; margin-bottom: var(--space-3); color: var(--color-muted); font-size: var(--text-small); }
+    .axis__scale { position: relative; height: 32px; margin-right: var(--scale-label); }
+    .axis__scale span { position: absolute; bottom: 0; padding-bottom: var(--space-2); border-left: 1px solid var(--color-border); padding-left: var(--space-1); line-height: 1; white-space: nowrap; }
+    .axis__tel { justify-self: end; }
+    .axis-note { margin-bottom: var(--space-2); }
+    .rows { gap: 0; }
+    .ask__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import { centralOffice, cityName, departments, type CityId } from "../data/projects";
+import FutureLink from "./FutureLink.astro";
+import Section from "./Section.astro";
+const cities = Object.keys(cityName) as CityId[];
+const soldOut = "yarko-tsentr"; // усі квартири продано, відділ лишається
+const all = [centralOffice, ...departments];
+---
+<Section id="contacts" rec="U-R006,U-R005,S-SEO-R06" class="contacts on-dark">
+  <div class="container contacts__grid">
+    <h2 id="contacts-title">Зателефонуйте у відділ продажу свого ЖК</h2>
+
+    <div class="pick">
+      <label class="pick__select">
+        <span>Ваш ЖК</span>
+        <select data-dept-select>
+          <option value="central">{centralOffice.name}</option>
+          {cities.map((c) => <optgroup label={cityName[c]}>{departments.filter((d) => d.city === c).map((d) => <option value={d.id}>{d.name}{d.id === soldOut && ", продано"}</option>)}</optgroup>)}
+        </select>
+      </label>
+      <div class="pick__list">
+        <button type="button" aria-pressed="true" data-dept-pick="central">{centralOffice.name}</button>
+        {cities.map((c) => (
+          <div role="group" aria-label={cityName[c]}>
+            <p>{cityName[c]}</p>
+            <div class="pick__items">{departments.filter((d) => d.city === c).map((d) => <button type="button" aria-pressed="false" data-dept-pick={d.id}>{d.name}</button>)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="depts">
+      <div aria-live="polite">
+        {all.map((d) => (
+          <div class:list={["dept", { "is-current": d.id === "central" }]} data-dept={d.id}>
+            {d.phones.map((ph) => <a class="dept__phone" href={`tel:${ph.tel}`}>{ph.display}<span class="visually-hidden"> — {d.name}</span></a>)}
+            <p class="dept__name">{d.name}</p>
+            <p>Відділ продажу: {d.office}</p>
+            {d.hours && <p>{d.hours.join(", ")}</p>}
+            {d.route && <a class="text-btn" href={d.route} target="_blank" rel="noopener noreferrer">Прокласти маршрут<span class="visually-hidden"> до відділу {d.name}, відкриється в новій вкладці</span></a>}
+          </div>
+        ))}
+      </div>
+      <FutureLink class="contacts__future">Онлайн-заявка з’явиться в повній версії сайту</FutureLink>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .contacts { background: var(--color-accent); color: var(--color-accent-ink); }
+  .contacts__grid { display: grid; gap: var(--space-5); }
+  .pick { display: none; }
+  :global(.js) .pick { display: block; }
+  .pick__list { display: none; }
+  .pick__select { display: grid; gap: var(--space-2); font-weight: 600; }
+  select { width: 100%; height: var(--control-h); padding: 0 var(--space-3); border: 0; border-radius: 0 var(--radius-field) 0 0; background: var(--color-bg); color: var(--color-ink); }
+  .dept { display: grid; justify-items: start; gap: var(--space-1); }
+  .dept + .dept { margin-top: var(--space-5); }
+  :global(.js) .dept { margin: 0; }
+  :global(.js) .dept:not(.is-current) { display: none; }
+  .dept__phone { display: flex; align-items: center; min-height: var(--touch); font-family: var(--font-display); font-size: var(--text-h3); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; white-space: nowrap; }
+  :global(.js) .dept__phone { width: 100%; font-size: clamp(44px, 15.5vw, 104px); }
+  .dept__phone:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+  .dept__name { margin-top: var(--space-2); font-family: var(--font-display); font-size: var(--text-h3); font-weight: 700; line-height: 1.1; }
+  .depts :global(.contacts__future) { margin-top: var(--space-5); color: inherit; text-decoration: none; }
+
+  @media (min-width: 1024px) {
+    .contacts__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-7) var(--space-5); }
+    h2 { grid-column: 1 / -1; }
+    .pick { grid-column: 1 / 6; }
+    .depts { grid-column: 6 / 13; padding-left: var(--space-5); }
+    .pick__select { display: none; }
+    .pick__list { display: grid; justify-items: start; gap: var(--space-4); }
+    .pick__items { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+    .pick__list button { min-height: var(--touch); padding: 0; border: 0; background: none; font-family: var(--font-display); font-size: 24px; font-weight: 600; white-space: nowrap; }
+    .pick__list button:hover, .pick__list button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+    .pick__list button[aria-pressed="true"] { padding-inline: var(--space-3); border-radius: 0 var(--radius-field) 0 0; background: var(--color-accent-ink); color: var(--color-accent-deep); text-decoration: none; }
+    :global(.js) .dept__phone { font-size: clamp(48px, 9vw, 120px); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dept:global(.is-changing) { animation: swap var(--dur-swap) var(--ease-out); }
+    @keyframes swap { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+import { centralOffice } from "../data/projects";
+import PhoneIcon from "./PhoneIcon.astro";
+const phone = centralOffice.phones[0];
+---
+<div class="bar" data-bar data-rec="U-R005">
+  <a class="btn" href="#projects" data-pick="keep">Підібрати ЖК</a>
+  <a class="btn btn--call" href={`tel:${phone.tel}`} aria-label={`Зателефонувати в центральний офіс, ${phone.display}`}><PhoneIcon />Зателефонувати</a>
+</div>
+
+<style>
+  .bar { display: none; }
+  @media (max-width: 1023px) {
+    :global(.js) .bar { position: fixed; inset: auto 0 0; z-index: var(--z-bar); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-2) var(--gutter) max(var(--space-2), env(safe-area-inset-bottom)); background: var(--color-bg); visibility: hidden; opacity: 0; transition: opacity var(--dur-tone) var(--ease-out), visibility var(--dur-tone); }
+    :global(.js) .bar:global(.is-on) { visibility: visible; opacity: 1; }
+    .bar .btn { padding-inline: var(--space-2); }
+  }
+</style>

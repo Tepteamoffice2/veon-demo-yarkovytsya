@@ -1,0 +1,32 @@
+---
+import Section from "./Section.astro";
+---
+<Section id="developer" rec="U-R008">
+  <div class="container developer">
+    <h2 id="developer-title">«Ярковиця» працює з 2002 року</h2>
+    <figure>
+      <blockquote>
+        <p>Наша компанія вперше реалізувала на ринку заходу України концепцію «місто в місті», що передбачала зведення не лише будинків, а й забезпечення мешканців всією необхідною інфраструктурою: від дитячих садочків до пішохідних стометрівок.</p>
+      </blockquote>
+      <figcaption>«Ярковиця» про себе</figcaption>
+    </figure>
+    <p class="developer__note">Будуємо й продаємо квартири, комерційні приміщення та паркомісця у власних житлових комплексах: в Івано-Франківську з передмістями і в Чернівцях.</p>
+  </div>
+</Section>
+
+<style>
+  .developer { display: grid; gap: var(--space-5); }
+  blockquote { font-family: var(--font-display); font-size: clamp(28px, 3.6vw, 52px); font-weight: 600; line-height: 1.15; }
+  figcaption { margin-top: var(--space-4); color: var(--color-muted); }
+  .developer__note { max-width: 46ch; font-size: var(--text-lead); }
+  @media (min-width: 1024px) {
+    .developer { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
+    h2 { grid-column: 1 / -1; }
+    figure { grid-column: 1 / 11; }
+    .developer__note { grid-column: 7 / 13; }
+  }
+  @media (min-width: 1280px) {
+    figure { grid-column: 1 / 10; }
+    .developer__note { grid-column: 10 / 13; align-self: end; }
+  }
+</style>

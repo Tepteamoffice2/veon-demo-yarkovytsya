@@ -1,0 +1,79 @@
+/* Hallmark · shape: data street, then a comparison list · genre: editorial · theme: custom · job: buy · idea: "Вулиця «Ярковиці»: реальні фасади стоять поруч і ростуть угору-праворуч, як стрілка в логотипі, а розмір кожного елемента — це факт для покупця" · vibe: "daylight street where every size is a fact"
+ * paper: #C7D8E5 sky, #F3F6F8 · accent: #E4032C · display: Sofia Sans Condensed · body: Onest · hero: a street of real facades, height = instalment term · nav: grid-locked bar, phone as text · footer: index of projects by city · imagery: client renders and photos · signature: a street of facades whose height is the instalment term
+ * axes: light sky/condensed grotesque/red · posture: committed · surface: absolute, white only on the red field · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, twelve comparable rows can read as a table; the first row opens into a large frame and the photo strips carry the rhythm */
+/* Hallmark · waive 7b · #FFFFFF is only text and icons on the red field, 4.83:1, never a surface · the approved concept fixes white text on brand red */
+/* Hallmark · waive 24b · one 6px step repeats in the street and the bar above it · the approved concept sets a 6px gap between facades and the nav shares that grid */
+/* Hallmark · waive 39b · the tall control is the land section's e-mail address set as a display line, not a button · its 101px height comes from the address size */
+/* Hallmark · waive 71 · row names sit in one 92px table row with their strip, not above a block · the gap measured below a name is the photo panel of the open row */
+/* Hallmark · waive 77 · a band of one line and one action, once a page · landowners are a separate audience and the client has only an e-mail for them */
+/* Єдина система токенів. Значення з design/concept.md §9. */
+:root {
+  --color-sky: #C7D8E5;
+  --color-bg: #F3F6F8;
+  --color-ink: #101820;
+  --color-text: #101820;
+  --color-muted: #43525E;
+  --color-border: #647682;
+  --color-on-ink-muted: #AEBECA;
+  --color-accent: #E4032C;
+  --color-accent-deep: #B3001F;
+  --color-accent-ink: #FFFFFF;
+  --color-focus: #101820;
+
+  --font-display: "Sofia Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, sans-serif;
+
+  --text-h1: clamp(34px, 11vw, 46px);
+  --text-h2: clamp(34px, 4vw, 60px);
+  --text-figure: clamp(48px, 9vw, 120px);
+  --text-h3: 28px;
+  --text-term: 24px;
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-label: 14px;
+  --text-small: 14px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 144px;
+  --space-section: var(--space-7);
+  --gutter: var(--space-4);
+  --container: 1360px;
+
+  --radius-facade: 22px;
+  --radius-strip: 16px;
+  --radius: 14px;
+  --radius-field: 8px;
+
+  --control-h: 52px;
+  --touch: 44px;
+  --header-h: 56px;
+  --bar-h: 0px;
+
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur-tone: 150ms;
+  --dur-swap: 240ms;
+  --dur-dim: 250ms;
+  --dur-open: 300ms;
+  --dur-grow: 500ms;
+
+  --z-header: 30;
+  --z-bar: 25;
+  --z-skip: 100;
+}
+@media (min-width: 768px) {
+  :root { --gutter: var(--space-5); --text-h1: clamp(34px, 5.6vw, 88px); --text-h3: 30px; --space-section: var(--space-8); --dur-open: 420ms; --dur-grow: 700ms; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: var(--space-6); --header-h: 72px; --text-term: 28px; }
+}
+@media (min-width: 1280px) {
+  :root { --space-section: var(--space-9); }
+}

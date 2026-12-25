@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import { centralOffice, nav } from "../data/projects";
+import { logo } from "../data/images";
+import PhoneIcon from "./PhoneIcon.astro";
+const phone = centralOffice.phones[0];
+---
+<header class="header" data-header>
+  <div class="container header__grid">
+    <a class="header__logo" href="#hero">
+      {logo ? <Image src={logo} alt="Ярковиця, на початок сторінки" width={184} densities={[1, 2]} loading="eager" /> : <span class="header__name">Ярковиця</span>}
+    </a>
+    <nav class="header__nav" aria-label="Розділи сторінки">
+      <ul>{nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+    </nav>
+    <a class="tel header__tel" href={`tel:${phone.tel}`} data-rec="U-R005">
+      <PhoneIcon class="icon--call" />
+      <span><span class="visually-hidden">Центральний офіс: </span>{phone.display}</span>
+    </a>
+    <a class="header__call" href={`tel:${phone.tel}`} data-rec="U-R005" aria-label={`Зателефонувати в центральний офіс, ${phone.display}`}><PhoneIcon /></a>
+    <details class="menu" data-menu>
+      <summary aria-label="Меню">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="menu__open" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" /><path class="menu__close" d="m5.6 4.2 6.4 6.4 6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z" /></svg>
+      </summary>
+      <nav class="menu__panel" aria-label="Меню">
+        <ul>{nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+        <a class="tel" href={`tel:${phone.tel}`}><PhoneIcon class="icon--call" />{phone.display}</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .header { position: sticky; top: 0; z-index: var(--z-header); background: var(--color-sky); transition: background-color var(--dur-tone) var(--ease-out); }
+  .header.is-stuck { background: var(--color-bg); }
+  .header__grid { display: flex; align-items: center; gap: var(--space-2); height: var(--header-h); }
+  .header__logo { display: inline-flex; align-items: center; min-height: var(--touch); margin-right: auto; text-decoration: none; }
+  .header__logo :global(img) { width: 144px; height: auto; }
+  .header__name { font-family: var(--font-display); font-size: var(--text-h3); font-weight: 800; }
+  .header__nav, .header__tel { display: none; }
+  .header__call { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: 0 var(--radius) 0 0; background: var(--color-accent); color: var(--color-accent-ink); transition: background-color var(--dur-tone) var(--ease-out); }
+  .header__call:hover { background: var(--color-accent-deep); }
+  .menu summary { display: grid; place-items: center; width: var(--touch); height: var(--touch); list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu:not([open]) .menu__close, .menu[open] .menu__open { display: none; }
+  .menu__panel { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; padding: var(--space-4) var(--gutter) var(--space-6); background: var(--color-bg); }
+  .menu__panel li a { display: flex; align-items: center; min-height: var(--control-h); font-family: var(--font-display); font-size: var(--text-h3); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .menu__panel .tel { margin-top: var(--space-4); font-size: var(--text-h3); }
+  @media (min-width: 1024px) {
+    .header__call, .menu { display: none; }
+    .header__nav, .header__tel { display: flex; }
+    .header__logo :global(img) { width: 172px; }
+    .header__nav ul { display: flex; gap: var(--space-5); }
+    .header__nav a { display: inline-flex; align-items: center; min-height: var(--touch); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+    .header__nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+    .header__tel { margin-left: auto; }
+  }
+  /* Рядок шапки стоїть на тих самих 11 кроках, що й фасади */
+  @media (min-width: 1360px) {
+    .header__grid { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+    .header__logo { grid-column: 1 / 3; }
+    .header__nav { grid-column: 3 / 10; }
+    .header__nav ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .header__nav li:nth-child(2), .header__nav li:nth-child(4) { grid-column: span 2; }
+    .header__nav a { font-size: var(--text-body); }
+    .header__tel { grid-column: 10 / 12; justify-self: end; font-size: 24px; }
+  }
+</style>

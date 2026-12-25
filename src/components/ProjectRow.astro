@@ -1,0 +1,103 @@
+---
+import { Picture } from "astro:assets";
+import { className, departmentOf, type TermProject } from "../data/projects";
+import { crop } from "../data/images";
+import FutureLink from "./FutureLink.astro";
+import PhoneIcon from "./PhoneIcon.astro";
+interface Props { project: TermProject }
+const { project: p } = Astro.props;
+const { phones } = departmentOf(p);
+const strip = crop(p.image, "strip");
+const wide = crop(p.image, "wide");
+---
+<li class="row" id={`zhk-${p.id}`} data-row data-city={p.city} data-class={p.classId} data-months={p.months} style={`--m:${p.months}`}>
+  <div class="row__line">
+    <div class="row__who">
+      <h3><button type="button" class="row__toggle" aria-expanded="true" aria-controls={`panel-${p.id}`} data-toggle>{p.name}<svg class="row__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 8 6 6 6-6 1.6 1.6-7.6 7.6-7.6-7.6z" /></svg></button></h3>
+      <p class="row__address">{p.phase && <span class="row__phase">{p.phase}</span>}{p.address}</p>
+    </div>
+    <div class="row__scale">
+      <span class:list={["row__strip", { "row__strip--plain": !strip }]}>
+        {strip && <Picture src={strip} formats={["avif", "webp"]} widths={[240, 480, 800, 1100]} sizes={`(min-width: 1024px) ${Math.round(p.months / 30 * 42)}vw, ${Math.round(p.months / 30 * 94)}vw`} quality={60} alt="" loading="lazy" />}
+      </span>
+      <span class="row__term"><span class="visually-hidden">Розтермінування </span>до {p.months} міс</span>
+    </div>
+    <p class="row__deposit"><b>{p.deposit}%</b> <span>перший внесок</span></p>
+    <p class="row__class">{p.classId && className[p.classId]}</p>
+    <a class="tel row__tel" href={`tel:${phones[0].tel}`}><PhoneIcon class="icon--call" /><span><span class="visually-hidden">Відділ продажу {p.name}: </span>{phones[0].display}</span></a>
+    <a class="btn btn--call row__call" href={`tel:${phones[0].tel}`}><PhoneIcon />Зателефонувати у відділ<span class="visually-hidden"> продажу {p.name}, {phones[0].display}</span></a>
+  </div>
+  <div class:list={["panel", { "panel--plain": !wide }]} id={`panel-${p.id}`}>
+    {wide && <Picture src={wide} class="panel__img" formats={["avif", "webp"]} widths={[480, 800, 1200, 1700]} sizes="(min-width: 1440px) 1014px, (min-width: 1024px) 70vw, 94vw" quality={62} alt={`ЖК ${p.name}, візуалізація`} loading="lazy" />}
+    <div class="panel__text">
+      <p>Розтермінування до {p.months} місяців, перший внесок {p.deposit}%.</p>
+      <p class="panel__muted">Ціну й наявність підкаже відділ продажу.</p>
+      <ul class="panel__phones">
+        {phones.map((ph) => <li><a class="tel" href={`tel:${ph.tel}`}><PhoneIcon class="icon--call" />{ph.display}<span class="visually-hidden"> — {p.name}</span></a></li>)}
+      </ul>
+      <FutureLink>Сторінка ЖК</FutureLink>
+    </div>
+  </div>
+</li>
+
+<style>
+  .row { scroll-margin-top: var(--space-5); }
+  .row__line { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
+  .row__who, .row__call { grid-column: 1 / -1; }
+  .row__toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); padding: 0; border: 0; background: none; text-align: start; line-height: 1.1; font-weight: 700; }
+  .row__toggle:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .row__chevron { flex: none; width: 20px; height: 20px; fill: currentColor; }
+  .row__address { color: var(--color-muted); font-size: var(--text-label); line-height: 1.4; }
+  .row__phase { display: block; color: var(--color-text); }
+  .row__toggle { white-space: nowrap; }
+  .row__scale { display: contents; }
+  .row__strip { grid-column: 1 / -1; order: -1; display: block; width: calc(var(--m) / 30 * 100%); height: 96px; overflow: hidden; border-radius: 0 var(--radius-strip) 0 0; background: var(--color-ink); }
+  .row__strip :global(picture), .row__strip :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .row__term, .row__deposit b { font-family: var(--font-display); font-size: var(--text-term); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .row__term { order: 1; margin-top: var(--space-3); }
+  .row__deposit { order: 1; margin-top: var(--space-3); line-height: 1.2; }
+  .row__deposit span { display: block; font-size: var(--text-small); color: var(--color-muted); }
+  .row__class { order: 2; grid-column: 1 / -1; margin-top: var(--space-1); font-size: var(--text-label); }
+  .row__call { order: 3; margin-top: var(--space-3); }
+  .row__tel { display: none; }
+
+  .panel { display: grid; gap: var(--space-4); padding-top: var(--space-4); }
+  :global(.js) .row:not(.is-open) .panel { display: none; }
+  .row:global(.is-open) .row__chevron { transform: rotate(180deg); }
+  .panel :global(.panel__img) { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 0 var(--radius-facade) 0 0; }
+  .panel__text { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
+  .panel__muted { color: var(--color-muted); }
+  /* Відкритий рядок: смуга стає великим кадром, на шкалі лишається тонка мітка тієї ж довжини */
+
+  /* Без фото смуга лишається міткою строку, а не темним блоком */
+  @media (max-width: 1023px) { .row__strip.row__strip--plain { height: 12px; border-radius: 0; } }
+  @media (min-width: 768px) {
+    .row__line { grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: var(--space-5); }
+    .row__who { grid-column: 1; }
+    .row__strip { height: 76px; }
+    .row__term, .row__deposit, .row__class { order: 0; margin: 0; grid-column: auto; }
+    .row__class { grid-column: 4; min-width: 72px; }
+    .row__call { display: none; }
+    .row__tel { display: inline-flex; grid-column: 1 / -1; justify-self: start; }
+  }
+  @media (min-width: 1024px) {
+    .row__line { grid-template-columns: var(--row-cols); min-height: 92px; }
+    .row__scale { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding-right: var(--scale-label); }
+    .row__strip { order: 0; flex: none; }
+    .row__term { white-space: nowrap; font-size: 22px; }
+    .row__address { margin-top: calc(-1 * var(--space-2)); }
+    .row__class { grid-column: auto; min-width: 0; font-size: var(--text-body); }
+    .row__deposit span { display: none; }
+    .row__tel { grid-column: auto; justify-self: end; }
+    .row:global(.is-open) .row__strip:has(img) { height: 12px; border-radius: 0; }
+    .row:global(.is-open) .row__strip :global(picture) { display: none; }
+    .panel { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: var(--space-5); padding-block: var(--space-2) var(--space-6); }
+    .panel--plain { grid-template-columns: minmax(0, 1fr); }
+    .panel__text { align-content: end; }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) { h3 { font-size: 24px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .row:global(.is-opening) :global(.panel__img) { animation: open var(--dur-open) var(--ease-out); }
+    @keyframes open { from { clip-path: inset(0 calc(100% - var(--m) / 30 * 60%) 84% 0); } to { clip-path: inset(0); } }
+  }
+</style>
